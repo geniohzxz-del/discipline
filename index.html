@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自律指揮台</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf7ef;--paper:#fff;
+  --s1:#f5f1e5;--s2:#ece4cf;--s3:#ddd3b6;
+  --tx:#221f19;--tx2:#6b6253;--tx3:#a59982;
+  --b1:#e3dcc6;--b2:#c9bea0;
+  --amber:#b87515;--amber-bg:rgba(184,117,21,.09);--amber-lt:#f4e7cd;
+  --blue:#2b5d8c;--green:#4a8333;--red:#b22b22;--red-bg:rgba(178,43,34,.08);
+  --fd:'Syne',sans-serif;--fm:'JetBrains Mono',monospace;--fb:'Noto Sans TC',sans-serif;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:var(--fb);display:flex;
+  background-image:linear-gradient(rgba(184,117,21,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(184,117,21,.025) 1px,transparent 1px);
+  background-size:26px 26px;}
+
+/* ─── SIDEBAR ─── */
+.sb{width:236px;min-width:56px;transition:width .28s cubic-bezier(.4,0,.2,1);overflow:hidden;
+  background:var(--paper);border-right:1px solid var(--b1);display:flex;flex-direction:column;
+  position:relative;z-index:10;flex-shrink:0;box-shadow:1px 0 0 rgba(0,0,0,.02);}
+.sb.col{width:56px;}
+.sb-logo{display:flex;align-items:center;justify-content:space-between;
+  padding:19px 16px 15px;border-bottom:1px solid var(--b1);min-height:68px;}
+.sb.col .sb-logo{justify-content:center;padding:14px 0;}
+.sb-brand{overflow:hidden;white-space:nowrap;flex:1;}
+.sb.col .sb-brand{display:none;}
+.sb-brand .t1{font-family:var(--fd);font-size:15px;font-weight:800;color:var(--amber);letter-spacing:.01em;}
+.sb-brand .t2{font-family:var(--fm);font-size:9px;color:var(--tx3);margin-top:3px;letter-spacing:.18em;text-transform:uppercase;}
+.sb-tog{background:var(--s1);border:1px solid var(--b1);color:var(--tx2);font-size:12px;
+  padding:5px 8px;border-radius:5px;cursor:pointer;transition:all .18s;font-family:var(--fm);flex-shrink:0;}
+.sb-tog:hover{color:var(--amber);border-color:var(--amber);background:var(--amber-bg);}
+
+.sb-clock{padding:11px 16px;border-bottom:1px solid var(--b1);white-space:nowrap;overflow:hidden;background:var(--s1);}
+.sb.col .sb-clock{padding:8px 0;text-align:center;}
+.cl-date{font-family:var(--fm);font-size:10px;color:var(--tx2);letter-spacing:.05em;}
+.sb.col .cl-date{display:none;}
+.cl-time{font-family:var(--fm);font-size:21px;font-weight:700;color:var(--tx);margin-top:2px;letter-spacing:-.01em;}
+.sb.col .cl-time{font-size:13px;margin-top:0;}
+
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto;overflow-x:hidden;}
+.nav-grp{font-family:var(--fm);font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--tx3);padding:0 16px;margin:10px 0 4px;white-space:nowrap;font-weight:600;}
+.sb.col .nav-grp{visibility:hidden;height:6px;margin:4px 0 3px;}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:pointer;
+  transition:all .18s;border-left:2px solid transparent;white-space:nowrap;color:var(--tx);}
+.ni:hover{background:var(--s1);}
+.ni.on{background:var(--amber-bg);border-left-color:var(--amber);color:var(--amber);font-weight:600;}
+.ni.on .nb{background:var(--amber);color:#fff;}
+.sb.col .ni{padding:11px 0;justify-content:center;border-left-width:0;}
+.sb.col .ni.on{background:var(--amber-bg);border-bottom:2px solid var(--amber);}
+.ni .ic{font-size:13px;width:17px;text-align:center;flex-shrink:0;color:var(--tx2);}
+.ni.on .ic{color:var(--amber);}
+.sb.col .ni .ic{width:auto;font-size:15px;}
+.ni .nm{font-size:12px;font-weight:500;flex:1;overflow:hidden;}
+.sb.col .ni .nm,.sb.col .ni .nb{display:none;}
+.nb{font-family:var(--fm);font-size:10px;background:var(--s2);color:var(--tx2);
+  padding:2px 7px;border-radius:20px;min-width:20px;text-align:center;flex-shrink:0;font-weight:600;}
+
+/* ─── MAIN ─── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.scroll{flex:1;overflow-y:auto;padding:26px 32px;display:flex;flex-direction:column;gap:18px;}
+
+/* ─── WORD CARD ─── */
+.wrow{display:flex;gap:16px;align-items:flex-start;animation:fadeIn .35s ease both;}
+.wcol{flex:1;}
+.whead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.wlabel{font-family:var(--fm);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--tx2);font-weight:600;}
+.wprog{font-family:var(--fm);font-size:11px;color:var(--tx2);}
+.scene{perspective:900px;height:178px;cursor:pointer;}
+.card3d{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1);}
+.card3d.flip{transform:rotateY(180deg);}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:11px;border:1px solid var(--b1);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;background:var(--paper);
+  box-shadow:0 1px 3px rgba(0,0,0,.04),0 8px 24px -8px rgba(0,0,0,.06);}
+.face.bk{transform:rotateY(180deg);background:linear-gradient(160deg,var(--paper),var(--s1));}
+.face .hint{position:absolute;top:10px;right:13px;font-family:var(--fm);font-size:9px;letter-spacing:.1em;color:var(--tx3);}
+.wen{font-family:var(--fm);font-size:40px;font-weight:700;color:var(--tx);letter-spacing:-.02em;line-height:1;}
+.wipa{font-family:var(--fm);font-size:12px;color:var(--tx2);}
+.wzh{font-family:var(--fb);font-size:32px;font-weight:700;color:var(--amber);line-height:1.1;}
+.wpos{font-family:var(--fm);font-size:10px;color:var(--blue);letter-spacing:.08em;text-transform:uppercase;font-weight:600;}
+.wex{font-size:12px;color:var(--tx2);text-align:center;max-width:88%;line-height:1.55;font-style:italic;}
+.ctrls{display:flex;gap:6px;margin-top:11px;align-items:center;}
+.spc{flex:1;}
+
+.btn{font-family:var(--fm);font-size:11px;padding:7px 13px;border-radius:6px;border:1px solid var(--b1);
+  background:var(--paper);color:var(--tx);cursor:pointer;transition:all .18s;letter-spacing:.04em;white-space:nowrap;font-weight:500;}
+.btn:hover{border-color:var(--amber);color:var(--amber);background:var(--amber-bg);}
+.btn.pri{background:var(--amber);color:#fff;border-color:var(--amber);font-weight:600;}
+.btn.pri:hover{background:#a06410;color:#fff;border-color:#a06410;}
+.btn.gh{background:transparent;border-color:transparent;color:var(--tx2);}
+.btn.gh:hover{color:var(--tx);border-color:var(--b1);background:var(--s1);}
+.btn.sm{padding:5px 10px;font-size:10px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn:disabled:hover{border-color:var(--b1);color:var(--tx);background:var(--paper);}
+
+.stats{display:flex;flex-direction:column;gap:8px;width:138px;min-width:138px;}
+.sbox{background:var(--paper);border:1px solid var(--b1);border-radius:9px;padding:12px 14px;
+  box-shadow:0 1px 2px rgba(0,0,0,.02);}
+.slabel{font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx2);margin-bottom:4px;font-weight:600;}
+.sval{font-family:var(--fm);font-size:23px;font-weight:700;color:var(--amber);line-height:1;}
+.ssub{font-size:10px;color:var(--tx2);margin-top:2px;}
+
+/* ─── LIST PANEL ─── */
+.panel{background:var(--paper);border:1px solid var(--b1);border-radius:11px;overflow:hidden;animation:fadeIn .35s ease both;
+  box-shadow:0 1px 3px rgba(0,0,0,.03);}
+.ph{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:13px 19px;border-bottom:1px solid var(--b1);background:var(--s1);}
+.ptitle{font-family:var(--fd);font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--tx);}
+.pcnt{font-family:var(--fm);font-size:11px;color:var(--tx2);margin-left:auto;}
+.pbar{height:3px;background:var(--s2);}
+.pfill{height:100%;background:var(--amber);transition:width .4s ease;}
+
+.tabs{display:flex;gap:4px;}
+.tab{font-family:var(--fm);font-size:10px;padding:4px 11px;border-radius:5px;
+  border:1px solid var(--b1);background:var(--paper);color:var(--tx2);cursor:pointer;transition:all .18s;font-weight:500;}
+.tab:hover{color:var(--tx);}
+.tab.on{background:var(--amber-bg);color:var(--amber);border-color:var(--amber);font-weight:600;}
+
+.items{max-height:300px;overflow-y:auto;padding:3px 0;}
+.row{display:flex;align-items:center;gap:9px;padding:8px 19px;transition:background .15s;}
+.row:hover{background:var(--s1);}
+.chk{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--b2);cursor:pointer;
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;
+  transition:all .18s;background:var(--paper);user-select:none;}
+.chk.done{background:var(--green);border-color:var(--green);color:#fff;}
+.chk.hbt{border-radius:50%;}
+.chk.hbt.done{background:var(--blue);border-color:var(--blue);color:#fff;}
+.itx{flex:1;font-size:13px;line-height:1.4;color:var(--tx);}
+.itx.crossed{text-decoration:line-through;color:var(--tx3);}
+.streak{font-family:var(--fm);font-size:11px;color:var(--amber);font-weight:600;}
+.dtag{font-family:var(--fm);font-size:10px;padding:2px 6px;border-radius:4px;
+  background:var(--red-bg);color:var(--red);border:1px solid rgba(178,43,34,.2);flex-shrink:0;font-weight:600;}
+.del{opacity:0;cursor:pointer;color:var(--tx3);font-size:11px;padding:3px 5px;
+  border-radius:4px;transition:all .18s;background:none;border:none;font-family:var(--fm);}
+.row:hover .del{opacity:1;}
+.del:hover{color:var(--red);background:var(--red-bg);}
+.empty{padding:28px;text-align:center;color:var(--tx3);font-size:12px;}
+.addrow{padding:10px 19px;border-top:1px solid var(--b1);display:flex;gap:7px;background:var(--s1);}
+.addin{flex:1;background:var(--paper);border:1px solid var(--b1);border-radius:6px;
+  padding:7px 11px;font-family:var(--fb);font-size:13px;color:var(--tx);outline:none;transition:border-color .18s;}
+.addin:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-bg);}
+.addin::placeholder{color:var(--tx3);}
+
+/* ─── ENGLISH WRAPPER ─── */
+.eng-wrap{background:var(--paper);border:1px solid var(--b1);border-radius:11px;overflow:hidden;animation:fadeIn .35s ease both;
+  box-shadow:0 1px 3px rgba(0,0,0,.03);}
+.eng-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--b1);background:var(--s1);gap:10px;flex-wrap:wrap;}
+.eng-title{font-family:var(--fd);font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px;color:var(--tx);}
+.eng-cnt{font-family:var(--fm);font-size:10px;color:var(--tx2);background:var(--paper);padding:2px 8px;border-radius:4px;border:1px solid var(--b1);}
+
+/* Reference list */
+.ref-hdr{display:flex;padding:7px 20px;border-bottom:1px solid var(--b1);background:var(--s2);}
+.ref-hdr span{font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx2);font-weight:600;}
+.ref-list{max-height:calc(100vh - 195px);overflow-y:auto;}
+.ref-row{border-bottom:1px solid var(--b1);transition:background .15s;cursor:pointer;}
+.ref-row:last-child{border-bottom:none;}
+.ref-row:hover{background:var(--s1);}
+.ref-row.open{background:var(--amber-bg);}
+.ref-row.open:hover{background:var(--amber-bg);}
+.ref-main{display:flex;align-items:center;padding:9px 20px;}
+.rnum{font-family:var(--fm);font-size:11px;color:var(--tx3);width:34px;flex-shrink:0;font-weight:600;}
+.ren{font-family:var(--fm);font-size:13px;color:var(--tx);flex:1;font-weight:500;}
+.rphrase .ren{font-size:12px;}
+.rzh{font-size:13px;color:var(--amber);flex:1;text-align:right;font-weight:500;}
+.rstreak{font-family:var(--fm);font-size:10px;color:var(--tx3);background:var(--s2);padding:2px 6px;border-radius:4px;margin-left:8px;min-width:40px;text-align:center;}
+.rstreak.hot{color:var(--amber);background:var(--amber-lt);font-weight:600;}
+.ref-ex{padding:0 20px 13px;animation:slideDown .25s ease;}
+.ref-ex-box{background:var(--s1);border-left:3px solid var(--amber);padding:11px 14px;border-radius:6px;}
+.ref-ex-en{font-size:13px;color:var(--tx);line-height:1.55;font-style:italic;}
+.ref-ex-meta{display:flex;align-items:center;justify-content:space-between;margin-top:7px;}
+.ref-ex-cnt{font-family:var(--fm);font-size:10px;color:var(--tx3);}
+.ref-ex-next{font-family:var(--fm);font-size:10px;color:var(--amber);cursor:pointer;background:var(--paper);
+  border:1px solid var(--b1);padding:4px 10px;border-radius:4px;transition:all .18s;font-weight:500;}
+.ref-ex-next:hover{background:var(--amber);color:#fff;border-color:var(--amber);}
+
+/* Recycle box */
+.rec-list{max-height:calc(100vh - 240px);overflow-y:auto;}
+.rec-row{display:flex;align-items:center;padding:10px 20px;border-bottom:1px solid var(--b1);}
+.rec-row:last-child{border-bottom:none;}
+.rec-main{flex:1;}
+.rec-en{font-family:var(--fm);font-size:13px;color:var(--tx);font-weight:500;}
+.rec-zh{font-size:12px;color:var(--amber);margin-top:2px;}
+.rec-meta{display:flex;align-items:center;gap:8px;}
+.rec-days{font-family:var(--fm);font-size:11px;color:var(--tx2);}
+.rec-tag{font-family:var(--fm);font-size:9px;padding:3px 8px;border-radius:4px;font-weight:600;letter-spacing:.06em;}
+.rec-tag.wait{background:var(--s2);color:var(--tx2);}
+.rec-tag.ready{background:rgba(74,131,51,.12);color:var(--green);border:1px solid rgba(74,131,51,.25);}
+.rec-info{padding:14px 20px;background:var(--s1);border-bottom:1px solid var(--b1);}
+.rec-info-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+.rec-stats{display:flex;gap:18px;font-family:var(--fm);font-size:11px;}
+.rec-stat-v{font-size:18px;font-weight:700;color:var(--amber);display:block;}
+.rec-stat-l{font-size:9px;color:var(--tx2);letter-spacing:.1em;text-transform:uppercase;margin-top:1px;font-weight:600;}
+
+/* ─── QUIZ ─── */
+.quiz-body{padding:22px 24px;max-width:580px;margin:0 auto;}
+.quiz-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+.qs-val{font-family:var(--fm);font-size:30px;font-weight:700;color:var(--amber);line-height:1;}
+.qs-lbl,.qp-lbl{font-family:var(--fm);font-size:9px;color:var(--tx2);letter-spacing:.1em;text-transform:uppercase;margin-top:3px;font-weight:600;}
+.qp-val{font-family:var(--fm);font-size:16px;font-weight:700;color:var(--tx);line-height:1;text-align:right;}
+.qp-lbl{text-align:right;}
+.quiz-pbar{height:4px;background:var(--s2);border-radius:2px;margin-bottom:18px;overflow:hidden;}
+.quiz-pfill{height:100%;background:var(--amber);transition:width .4s ease;border-radius:2px;}
+.quiz-q{background:var(--s1);border:1px solid var(--b1);border-radius:11px;padding:24px 20px;text-align:center;margin-bottom:15px;}
+.quiz-qh{font-family:var(--fm);font-size:9px;color:var(--tx2);letter-spacing:.12em;text-transform:uppercase;margin-bottom:9px;font-weight:600;}
+.quiz-qw{font-family:var(--fm);font-size:34px;font-weight:700;color:var(--tx);}
+.quiz-qp{font-family:var(--fm);font-size:19px;font-weight:600;color:var(--tx);line-height:1.5;}
+.quiz-q-streak{font-family:var(--fm);font-size:10px;color:var(--amber);margin-top:8px;font-weight:600;}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px;}
+.qopt{padding:14px 16px;background:var(--paper);border:1px solid var(--b1);border-radius:9px;
+  cursor:pointer;text-align:center;font-size:13.5px;font-family:var(--fb);font-weight:500;
+  color:var(--tx);transition:all .18s;user-select:none;}
+.qopt:hover:not(.correct):not(.wrong){border-color:var(--amber);color:var(--amber);background:var(--amber-bg);}
+.qopt.correct{background:rgba(74,131,51,.10);border-color:var(--green);color:var(--green);font-weight:600;}
+.qopt.wrong{background:var(--red-bg);border-color:var(--red);color:var(--red);}
+.qnext{width:100%;padding:11px;font-size:12px;}
+.qdone{text-align:center;padding:32px 20px;}
+.qdone-icon{font-size:46px;margin-bottom:10px;}
+.qdone-score{font-family:var(--fm);font-size:48px;font-weight:700;color:var(--amber);line-height:1;}
+.qdone-pct{font-family:var(--fm);font-size:15px;color:var(--tx2);margin-top:3px;}
+.qdone-msg{font-size:13px;color:var(--tx2);margin:12px 0 10px;}
+.qdone-info{font-family:var(--fm);font-size:11px;color:var(--green);margin-bottom:20px;line-height:1.6;}
+.qdone-info b{color:var(--amber);}
+.qdone-btns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;}
+
+.quiz-feedback{margin-bottom:10px;padding:10px 14px;border-radius:8px;font-size:12px;font-family:var(--fm);text-align:center;font-weight:500;}
+.quiz-feedback.correct{background:rgba(74,131,51,.10);color:var(--green);}
+.quiz-feedback.wrong{background:var(--red-bg);color:var(--red);}
+.quiz-feedback.promoted{background:var(--amber-bg);color:var(--amber);border:1px dashed var(--amber);}
+
+/* ─── MODAL ─── */
+.overlay{position:fixed;inset:0;background:rgba(34,31,25,.4);display:none;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(4px);}
+.overlay.show{display:flex;}
+.modal{background:var(--paper);border:1px solid var(--b1);border-radius:13px;padding:26px;width:380px;max-width:90vw;animation:slideUp .3s ease;
+  box-shadow:0 10px 40px rgba(0,0,0,.15);}
+.mtitle{font-family:var(--fd);font-size:16px;font-weight:700;margin-bottom:15px;color:var(--tx);}
+.mf{margin-bottom:10px;}
+.ml{font-family:var(--fm);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--tx2);margin-bottom:4px;font-weight:600;}
+.mi{width:100%;background:var(--s1);border:1px solid var(--b1);border-radius:6px;padding:8px 11px;font-family:var(--fb);font-size:13px;color:var(--tx);outline:none;transition:all .18s;}
+.mi:focus{border-color:var(--amber);background:var(--paper);box-shadow:0 0 0 3px var(--amber-bg);}
+textarea.mi{resize:vertical;min-height:60px;line-height:1.5;}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:15px;}
+
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--b1);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--b2);}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideDown{from{opacity:0;max-height:0}to{opacity:1;max-height:200px}}
+</style>
+</head>
+<body>
+
+<nav class="sb" id="sb">
+  <div class="sb-logo">
+    <div class="sb-brand"><div class="t1">自律指揮台</div><div class="t2">DISCIPLINE&nbsp;HQ</div></div>
+    <button class="sb-tog" id="sbTog" onclick="toggleSb()" title="收合側欄">⟨</button>
+  </div>
+  <div class="sb-clock">
+    <div class="cl-date" id="clDate">─</div>
+    <div class="cl-time" id="clTime">──:──:──</div>
+  </div>
+  <div class="sb-nav">
+    <div class="nav-grp">任務中心</div>
+    <div class="ni on" id="ni-today" onclick="sec('today')" title="今日待辦"><span class="ic">▸</span><span class="nm">今日待辦</span><span class="nb" id="bd-today">0</span></div>
+    <div class="ni" id="ni-week" onclick="sec('week')" title="本周待辦"><span class="ic">◈</span><span class="nm">本周待辦</span><span class="nb" id="bd-week">0</span></div>
+    <div class="ni" id="ni-dl" onclick="sec('dl')" title="8/15前任務"><span class="ic">◎</span><span class="nm">8/15 前任務</span><span class="nb" id="bd-dl">0</span></div>
+    <div class="nav-grp">成長追蹤</div>
+    <div class="ni" id="ni-habits" onclick="sec('habits')" title="習慣養成"><span class="ic">◐</span><span class="nm">習慣養成</span><span class="nb" id="bd-habits">0</span></div>
+    <div class="ni" id="ni-wish" onclick="sec('wish')" title="想做的事"><span class="ic">◌</span><span class="nm">想做的事</span><span class="nb" id="bd-wish">0</span></div>
+    <div class="nav-grp">英文學習</div>
+    <div class="ni" id="ni-words1" onclick="sec('words1')" title="生活單字（一）"><span class="ic">Ａ</span><span class="nm">生活單字（一）</span><span class="nb" id="bd-words1">0</span></div>
+    <div class="ni" id="ni-words2" onclick="sec('words2')" title="生活單字（二）"><span class="ic">Ａ</span><span class="nm">生活單字（二）</span><span class="nb" id="bd-words2">0</span></div>
+    <div class="ni" id="ni-phrases1" onclick="sec('phrases1')" title="常見片語（一）"><span class="ic">❝</span><span class="nm">常見片語（一）</span><span class="nb" id="bd-phrases1">0</span></div>
+    <div class="ni" id="ni-phrases2" onclick="sec('phrases2')" title="常見片語（二）"><span class="ic">❝</span><span class="nm">常見片語（二）</span><span class="nb" id="bd-phrases2">0</span></div>
+    <div class="ni" id="ni-wquiz" onclick="sec('wquiz')" title="單字考試"><span class="ic">✎</span><span class="nm">單字考試</span></div>
+    <div class="ni" id="ni-pquiz" onclick="sec('pquiz')" title="片語考試"><span class="ic">✎</span><span class="nm">片語考試</span></div>
+    <div class="ni" id="ni-recycle" onclick="sec('recycle')" title="回收箱"><span class="ic">♺</span><span class="nm">回收箱</span><span class="nb" id="bd-recycle">0</span></div>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="scroll">
+    <div class="wrow" id="wordArea">
+      <div class="wcol">
+        <div class="whead"><span class="wlabel">▸ 每日英文單字</span><span class="wprog" id="wProg">1 / 30</span></div>
+        <div class="scene" onclick="flipCard()">
+          <div class="card3d" id="card3d">
+            <div class="face fr"><span class="hint">點擊翻面 ↺</span><div class="wen" id="cEn">ALLOCATE</div><div class="wipa" id="cIpa">/ˈæl.ə.keɪt/</div></div>
+            <div class="face bk"><span class="hint">FLIP BACK ↺</span><div class="wpos" id="cPos">verb</div><div class="wzh" id="cZh">分配</div><div class="wex" id="cEx">We need to allocate time for each certification.</div></div>
+          </div>
+        </div>
+        <div class="ctrls">
+          <button class="btn gh" onclick="prevW()">← 上一個</button>
+          <button class="btn pri" onclick="nextW()">下一個 →</button>
+          <button class="btn" onclick="openModal()">＋ 加單字</button>
+          <span class="spc"></span>
+          <button class="btn gh" onclick="shuffleW()">⇌ 隨機</button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="sbox"><div class="slabel">今日完成</div><div class="sval" id="stToday">0/0</div><div class="ssub">個待辦</div></div>
+        <div class="sbox"><div class="slabel">倒數 8/15</div><div class="sval" id="stCount" style="font-size:19px">─</div><div class="ssub">天</div></div>
+        <div class="sbox"><div class="slabel">自訂詞庫</div><div class="sval" id="stWords">30</div><div class="ssub">個單字</div></div>
+      </div>
+    </div>
+    <div id="contentArea"></div>
+  </div>
+</main>
+
+<div class="overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mtitle">＋ 新增自訂單字</div>
+    <div class="mf"><div class="ml">英文單字</div><input class="mi" id="mEn" placeholder="e.g. compliance"></div>
+    <div class="mf"><div class="ml">中文意思</div><input class="mi" id="mZh" placeholder="e.g. 合規"></div>
+    <div class="mf"><div class="ml">詞性</div><input class="mi" id="mPos" placeholder="noun / verb / adj"></div>
+    <div class="mf"><div class="ml">音標</div><input class="mi" id="mIpa" placeholder="/kəmˈplaɪ.əns/"></div>
+    <div class="mf"><div class="ml">例句</div><input class="mi" id="mEx" placeholder="Safety compliance is mandatory on site."></div>
+    <div class="mbtns"><button class="btn gh" onclick="closeModal()">取消</button><button class="btn pri" onclick="saveWord()">加入詞庫</button></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// SEED DATA — 4 categories with examples
+// Each category: ~25 active + ~10 backup items
+// ═══════════════════════════════════════
+const SEED={
+words1:[
+{id:'w1_01',en:'grocery',zh:'雜貨',ex:['I do my grocery shopping every Sunday morning.','Can you grab some groceries on the way home?','The grocery store on the corner is open until late.']},
+{id:'w1_02',en:'laundry',zh:'洗衣',ex:['I need to do the laundry before Monday.','The laundry room is on the second floor.','Sort your laundry before you wash it.']},
+{id:'w1_03',en:'receipt',zh:'收據',ex:['Could I get a receipt, please?','Keep the receipt in case you need a refund.','The receipt shows the GST amount.']},
+{id:'w1_04',en:'deposit',zh:'押金',ex:['You need to pay a four-week deposit upfront.','The deposit is fully refundable.','I deposited the bond into the rental account.']},
+{id:'w1_05',en:'landlord',zh:'房東',ex:['My landlord raised the rent again this year.','Tell the landlord about the broken tap.','The landlord lives in the same building.']},
+{id:'w1_06',en:'commute',zh:'通勤',ex:['My commute takes about an hour each way.','She commutes by train from the suburbs.','The commute is brutal during peak hour.']},
+{id:'w1_07',en:'budget',zh:'預算',ex:['I keep a tight budget every month.','That phone is over my budget.','Stick to the budget if you want to save.']},
+{id:'w1_08',en:'queue',zh:'排隊',ex:['The queue at the bank was massive.','Join the queue and wait your turn.','Aussies are serious about queue etiquette.']},
+{id:'w1_09',en:'refund',zh:'退款',ex:['I got a full refund for the broken phone.','Can I have a refund on this shirt?','Refunds take about five business days.']},
+{id:'w1_10',en:'pharmacy',zh:'藥局',ex:['The pharmacy on the corner closes at nine.','I need to pick up a prescription from the pharmacy.','Most pharmacies sell basic painkillers without a script.']},
+{id:'w1_11',en:'currency',zh:'貨幣',ex:['The local currency is the Australian dollar.','Check the currency exchange rate before you travel.','Carry some cash in the local currency.']},
+{id:'w1_12',en:'reservation',zh:'預訂',ex:['I made a reservation for two at seven.','Do you take reservations?','Cancel the reservation if you can\u2019t make it.']},
+{id:'w1_13',en:'checkout',zh:'結帳',ex:['The self-checkout line is faster.','Hotel checkout is before eleven.','Please pay at the checkout near the exit.']},
+{id:'w1_14',en:'discount',zh:'折扣',ex:['Is there a student discount?','They\u2019re offering a 20% discount this week.','Ask if they can do a cash discount.']},
+{id:'w1_15',en:'warranty',zh:'保固',ex:['The laptop comes with a two-year warranty.','Check the warranty before you buy it.','My warranty expired last month.']},
+{id:'w1_16',en:'luggage',zh:'行李',ex:['How much luggage can I bring?','Leave your luggage at reception.','My luggage got lost at the airport.']},
+{id:'w1_17',en:'insurance',zh:'保險',ex:['You need health insurance to work here.','My car insurance is due next month.','Travel insurance is a must.']},
+{id:'w1_18',en:'utilities',zh:'水電費',ex:['Utilities are not included in the rent.','We split the utilities four ways.','The utilities bill came in higher than expected.']},
+{id:'w1_19',en:'lease',zh:'租約',ex:['The lease runs for twelve months.','Read the lease before you sign it.','I want to break my lease early.']},
+{id:'w1_20',en:'suburb',zh:'郊區',ex:['She lives in a quiet suburb west of the city.','Which suburb are you looking to move to?','The suburbs are cheaper than the city centre.']},
+{id:'w1_21',en:'pedestrian',zh:'行人',ex:['This street is for pedestrians only.','Watch out for pedestrians at the crossing.','There\u2019s a pedestrian bridge over the motorway.']},
+{id:'w1_22',en:'intersection',zh:'路口',ex:['Turn left at the next intersection.','The intersection is always busy at peak hour.','There\u2019s a servo right at the intersection.']},
+{id:'w1_23',en:'schedule',zh:'時程',ex:['What\u2019s the schedule for tomorrow?','I\u2019ve got a packed schedule this week.','Let me check my schedule and get back to you.']},
+{id:'w1_24',en:'accommodation',zh:'住宿',ex:['I\u2019m looking for accommodation near work.','Accommodation in Sydney is expensive.','The labour hire provides accommodation for new starters.']},
+{id:'w1_25',en:'hardware store',zh:'五金行',ex:['I\u2019ll grab the screws from the hardware store.','The hardware store opens at seven.','Bunnings is the biggest hardware store chain.']},
+{id:'w1_26',en:'savings',zh:'儲蓄',ex:['I\u2019m putting most of my pay into savings.','My savings account earns minimal interest.']},
+{id:'w1_27',en:'withdraw',zh:'提款',ex:['Withdraw cash from any ATM with no fee.','You can\u2019t withdraw more than $1000 a day.']},
+{id:'w1_28',en:'transfer',zh:'轉帳',ex:['Transfer the bond into my account by Friday.','I\u2019ll transfer the money straight after work.']},
+{id:'w1_29',en:'statement',zh:'帳單明細',ex:['Check your bank statement for the deposit.','The statement comes through every month.']},
+{id:'w1_30',en:'balance',zh:'餘額',ex:['My balance is getting low this week.','Check your balance before you pay.']},
+{id:'w1_31',en:'fee',zh:'費用',ex:['There\u2019s a small fee for late payment.','The fees are listed on the booking page.']},
+{id:'w1_32',en:'voucher',zh:'抵用券',ex:['I\u2019ve got a $50 voucher to use up.','The voucher expires at the end of the month.']},
+{id:'w1_33',en:'parcel',zh:'包裹',ex:['A parcel arrived for you this morning.','I\u2019ll pick up the parcel from the post office.']},
+{id:'w1_34',en:'delivery',zh:'外送/送貨',ex:['Delivery takes about three business days.','I tipped the delivery driver an extra fiver.']},
+{id:'w1_35',en:'exchange rate',zh:'匯率',ex:['Check the exchange rate before you transfer money.','The exchange rate is brutal at airport kiosks.']},
+],
+
+words2:[
+{id:'w2_01',en:'petrol',zh:'汽油',ex:['I need to fill up the petrol tank before the trip.','Petrol prices keep going up.','Stop at the next servo for petrol.']},
+{id:'w2_02',en:'fortnight',zh:'兩週',ex:['Most jobs in Australia pay every fortnight.','Rent is usually quoted per fortnight or per week.','See you in a fortnight.']},
+{id:'w2_03',en:'arvo',zh:'下午（澳洲）',ex:['Catch you this arvo, mate.','It\u2019s pretty quiet here in the arvo.','I\u2019m off this arvo, want to grab a beer?']},
+{id:'w2_04',en:'servo',zh:'加油站（澳洲）',ex:['Let\u2019s stop at the servo for snacks.','The nearest servo is open 24/7.','I grabbed a pie from the servo.']},
+{id:'w2_05',en:'tradie',zh:'技術工人',ex:['He\u2019s a tradie working in construction.','Tradies start early in the morning.','Most tradies wear hi-vis on site.']},
+{id:'w2_06',en:'rubbish',zh:'垃圾',ex:['Don\u2019t forget to take the rubbish out.','The rubbish bin is full.','Just chuck it in the rubbish, mate.']},
+{id:'w2_07',en:'footpath',zh:'人行道',ex:['Walk on the footpath, not the road.','Don\u2019t ride your bike on the footpath.','The footpath is cracked in places.']},
+{id:'w2_08',en:'chemist',zh:'藥局（澳洲）',ex:['Pop down to the chemist for some Panadol.','The chemist closes at six on Sundays.','Ask the chemist about hayfever tablets.']},
+{id:'w2_09',en:'flat',zh:'公寓',ex:['I\u2019m renting a flat in the inner city.','The flat has two bedrooms and a balcony.','My flat\u2019s tiny but the rent is decent.']},
+{id:'w2_10',en:'torch',zh:'手電筒',ex:['Grab a torch from the toolbox.','The torch ran out of batteries.','You\u2019ll need a torch for the camping trip.']},
+{id:'w2_11',en:'thongs',zh:'夾腳拖（澳洲）',ex:['Don\u2019t wear thongs to a job interview.','I always wear thongs at the beach.','He turned up in shorts and thongs.']},
+{id:'w2_12',en:'biscuit',zh:'餅乾',ex:['Grab a Tim Tam — it\u2019s the best Aussie biscuit.','Have a biscuit with your tea.','Don\u2019t eat all the biscuits.']},
+{id:'w2_13',en:'tap',zh:'水龍頭',ex:['The kitchen tap is leaking again.','You can drink straight from the tap here.','Tell the landlord about the broken tap.']},
+{id:'w2_14',en:'ute',zh:'皮卡車',ex:['He drives a beat-up Toyota ute.','Most tradies own a ute.','Chuck the gear in the back of the ute.']},
+{id:'w2_15',en:'reckon',zh:'認為/估計',ex:['I reckon we\u2019ll finish by lunch.','What do you reckon about the new boss?','Reckon it\u2019ll rain this arvo?']},
+{id:'w2_16',en:'tax file number',zh:'稅務編號',ex:['Apply for your tax file number on the ATO website.','You need a tax file number before your first payday.','Bring your tax file number to your induction.']},
+{id:'w2_17',en:'penalty rate',zh:'假日加班費率',ex:['Sundays pay double the penalty rate.','Public holidays come with a 250% penalty rate.','The penalty rate is what makes shift work worth it.']},
+{id:'w2_18',en:'casual worker',zh:'臨時工',ex:['Casual workers get a higher hourly rate.','As a casual worker you don\u2019t get sick leave.','Most labour hire jobs are casual.']},
+{id:'w2_19',en:'payslip',zh:'薪資單',ex:['Check your payslip for the correct hours.','My payslip should land Wednesday morning.','Keep every payslip for your tax return.']},
+{id:'w2_20',en:'shift',zh:'班次',ex:['I\u2019m on the early shift this week.','Can you cover my shift tomorrow?','Night shifts pay better but mess up your sleep.']},
+{id:'w2_21',en:'roster',zh:'排班表',ex:['The roster comes out every Sunday.','Check the roster before the weekend.','I\u2019m off the roster next week.']},
+{id:'w2_22',en:'overtime',zh:'加班',ex:['Overtime kicks in after 38 hours a week.','I picked up overtime to save more.','Overtime is paid at time and a half.']},
+{id:'w2_23',en:'public holiday',zh:'公共假日',ex:['Anzac Day is a public holiday in April.','Public holidays pay 2.5x the base rate.','We\u2019re closed on public holidays.']},
+{id:'w2_24',en:'superannuation',zh:'退休金',ex:['Employers must pay superannuation on your wage.','Check that your super is being paid in.','Super sits at 11% as of last year.']},
+{id:'w2_25',en:'labour hire',zh:'人力派遣',ex:['Most mining work goes through labour hire firms.','Labour hire is the fastest way into operator roles.','Sign up with a few labour hire agencies.']},
+{id:'w2_26',en:'esky',zh:'保冷箱（澳洲）',ex:['Chuck the beers in the esky.','Pack the esky for the road trip.']},
+{id:'w2_27',en:'brekkie',zh:'早餐（澳洲）',ex:['Want to grab brekkie before work?','Brekkie at the cafe on the corner is unreal.']},
+{id:'w2_28',en:'bottle-o',zh:'酒商（澳洲）',ex:['Quick stop at the bottle-o before the BBQ.','The bottle-o closes at ten.']},
+{id:'w2_29',en:'smoko',zh:'短暫休息（澳洲）',ex:['Smoko is at ten and three.','See you back here after smoko, mate.']},
+{id:'w2_30',en:'knock-off',zh:'下班（澳洲）',ex:['Knock-off is at four-thirty on Fridays.','Grab a beer after knock-off?']},
+{id:'w2_31',en:'PPE',zh:'個人防護裝備',ex:['You must wear full PPE on site.','Your PPE is provided on day one.']},
+{id:'w2_32',en:'hi-vis',zh:'反光背心',ex:['Hi-vis is mandatory at all times on site.','Throw your hi-vis on before you head out.']},
+{id:'w2_33',en:'induction',zh:'入職培訓',ex:['Your site induction takes about four hours.','Bring your White Card to the induction.']},
+{id:'w2_34',en:'award rate',zh:'最低時薪標準',ex:['The award rate sets the legal minimum pay.','Check the award rate for your role on FairWork.']},
+{id:'w2_35',en:'ABN',zh:'澳洲商業號碼',ex:['You need an ABN to invoice as a contractor.','Apply for an ABN online for free.']},
+],
+
+phrases1:[
+{id:'p1_01',en:"How's it going?",zh:'最近好嗎？',ex:["A: How's it going, mate? B: Yeah, not too bad.","Hey Sam — how's it going at the new place?","How's it going? Long time no see!"]},
+{id:'p1_02',en:'No worries',zh:'沒問題',ex:["A: Sorry I'm late! B: No worries, we just started.","A: Thanks for helping out. B: No worries, mate.","No worries if you can't make it tonight."]},
+{id:'p1_03',en:'Cheers',zh:'謝謝/乾杯',ex:["A: Here's your coffee. B: Cheers!","Cheers for sorting that out for me.","Cheers, mate — see ya tomorrow."]},
+{id:'p1_04',en:'Fair enough',zh:'說得過去',ex:["A: I can't make it Sunday. B: Fair enough.","A: I want a higher rate. B: Fair enough, let's talk.","Fair enough, I'll let you decide."]},
+{id:'p1_05',en:'Good on ya',zh:'做得好',ex:["Good on ya for finishing the cert!","A: I got the job! B: Good on ya, mate.","Good on ya for sticking with it."]},
+{id:'p1_06',en:'Sounds good',zh:'聽起來不錯',ex:["A: Let's grab brekkie at 8? B: Sounds good.","Sounds good — see you there.","A: I'll send the details tonight. B: Sounds good."]},
+{id:'p1_07',en:"I'll get back to you",zh:'我稍後回覆你',ex:["Let me check the schedule and I'll get back to you.","I'll get back to you by end of day.","Send me the brief and I'll get back to you tomorrow."]},
+{id:'p1_08',en:'Give me a hand',zh:'幫個忙',ex:["Can you give me a hand with this box?","Give me a hand moving the table?","Mind giving me a hand for a sec?"]},
+{id:'p1_09',en:'Could you walk me through it?',zh:'可以帶我了解嗎？',ex:["This is my first day — could you walk me through it?","Could you walk me through the form process?","Could you walk me through it one more time?"]},
+{id:'p1_10',en:'Let me know',zh:'告訴我',ex:["Let me know if you change your mind.","Let me know when you're free.","Let me know what time works for you."]},
+{id:'p1_11',en:"I'm not sure",zh:'我不太確定',ex:["I'm not sure about the start time, let me check.","I'm not sure — give me a sec.","Honestly, I'm not sure if I'll make it."]},
+{id:'p1_12',en:'That makes sense',zh:'這說得通',ex:["A: That's why the cost went up. B: That makes sense.","That makes sense — thanks for explaining.","Yeah, that makes sense."]},
+{id:'p1_13',en:'How do I get to...?',zh:'怎麼去...？',ex:["How do I get to Central Station from here?","How do I get to the work site?","Excuse me, how do I get to the chemist?"]},
+{id:'p1_14',en:'Can I get a receipt?',zh:'可以給我收據嗎？',ex:["Can I get a receipt for that, please?","Can I get a receipt? I need it for tax.","Can I get a receipt emailed instead?"]},
+{id:'p1_15',en:"I'll pass",zh:'我不了',ex:["A: Want a beer? B: I'll pass, thanks.","I'll pass on the meeting if that's okay.","Yeah, I'll pass this time."]},
+{id:'p1_16',en:"What's the go with...?",zh:'...是怎麼回事？（澳洲）',ex:["What's the go with the new roster?","What's the go with the loud machinery?","What's the go with your phone?"]},
+{id:'p1_17',en:'On the house',zh:'免費招待',ex:["The desserts are on the house tonight.","A: First coffee is on the house. B: Cheers!","Drinks are on the house for staff."]},
+{id:'p1_18',en:'Up to you',zh:'你決定',ex:["A: Coffee or tea? B: Up to you.","It's up to you, I'm easy.","Up to you, mate — whatever works."]},
+{id:'p1_19',en:'Take it easy',zh:'放輕鬆',ex:["Take it easy this weekend.","Take it easy, mate, we've got time.","A: See ya. B: Take it easy."]},
+{id:'p1_20',en:'Hang on a sec',zh:'等一下',ex:["Hang on a sec, I'll grab my phone.","Hang on a sec — let me finish this.","Hang on a sec, who said that?"]},
+{id:'p1_21',en:'Not a chance',zh:'不可能',ex:["Not a chance I'm working Sunday.","A: Will the boss agree? B: Not a chance.","Not a chance, mate — too risky."]},
+{id:'p1_22',en:'Fair dinkum',zh:'真的嗎？（澳洲）',ex:["Fair dinkum? You actually got the job?","A: I saw a kangaroo in the city. B: Fair dinkum?","He's a fair dinkum mate."]},
+{id:'p1_23',en:'Heaps of',zh:'很多',ex:["There are heaps of jobs out west.","Heaps of people queued for the deal.","Bring heaps of water on site."]},
+{id:'p1_24',en:'Piece of cake',zh:'小菜一碟',ex:["The exam was a piece of cake.","Don't stress, it'll be a piece of cake.","That route is a piece of cake to drive."]},
+{id:'p1_25',en:'My bad',zh:'我的錯',ex:["A: You sent the wrong file. B: My bad, sorry.","My bad, mate — I'll fix it now.","My bad — let me try again."]},
+{id:'p1_26',en:'See ya',zh:'再見',ex:["See ya tomorrow, mate.","See ya at the smoko break."]},
+{id:'p1_27',en:'Catch you later',zh:'晚點見',ex:["Catch you later, mate.","Alright, catch you later this arvo."]},
+{id:'p1_28',en:'Mate',zh:'兄弟（澳洲）',ex:["Thanks, mate — appreciate it.","No worries, mate."]},
+{id:'p1_29',en:'Ta',zh:'謝啦（澳洲）',ex:["Ta for the coffee.","Ta, mate — see ya."]},
+{id:'p1_30',en:'Beauty',zh:'太棒了（澳洲）',ex:["A: Got the keys. B: Beauty!","Beauty — that worked perfectly."]},
+{id:'p1_31',en:'No drama',zh:'沒問題（澳洲）',ex:["A: Mind switching shifts? B: No drama.","No drama, I'll sort it."]},
+{id:'p1_32',en:'You bet',zh:'當然',ex:["A: Coming tonight? B: You bet!","You bet I'll be there."]},
+{id:'p1_33',en:'Sweet',zh:'好啊',ex:["A: Ready to go? B: Sweet.","Sweet, see you at six."]},
+{id:'p1_34',en:'Bonza',zh:'極好的（澳洲）',ex:["What a bonza day for a swim!","That's a bonza idea."]},
+{id:'p1_35',en:'Crikey',zh:'天啊（澳洲）',ex:["Crikey, that's expensive!","Crikey, look at that traffic!"]},
+],
+
+phrases2:[
+{id:'p2_01',en:"I'm on it",zh:'我來處理',ex:["A: Can you check that order? B: I'm on it.","Don't worry, I'm on it.","I'm on it — give me five minutes."]},
+{id:'p2_02',en:'Bear with me',zh:'請稍等',ex:["Bear with me while I find the file.","Bear with me — this might take a sec.","Bear with me, the system is slow today."]},
+{id:'p2_03',en:'In a bit',zh:'待會兒',ex:["I'll be over in a bit.","Catch you in a bit.","See you in a bit, mate."]},
+{id:'p2_04',en:'What time do you knock off?',zh:'幾點下班？',ex:["What time do you knock off today?","What time do you knock off on Fridays?","Mate, what time do you knock off?"]},
+{id:'p2_05',en:'Can you cover my shift?',zh:'能幫我代班嗎？',ex:["Can you cover my shift tomorrow night?","Can you cover my shift this Saturday?","Mate, can you cover my shift? I'm crook."]},
+{id:'p2_06',en:"I'd like to apply for this position",zh:'我想應徵這個職位',ex:["Hi, I'd like to apply for this position.","I saw your ad — I'd like to apply for this position.","I'd like to apply for this position; here's my resume."]},
+{id:'p2_07',en:"What's the pay rate?",zh:'薪資是多少？',ex:["What's the pay rate for the role?","What's the pay rate including super?","Can I ask what's the pay rate?"]},
+{id:'p2_08',en:'Can I have a day off?',zh:'我可以請假嗎？',ex:["Can I have a day off next Friday?","Can I have a day off for a doctor's appointment?","Mate, can I have a day off Thursday?"]},
+{id:'p2_09',en:"I'm available from next week",zh:'我下週可以開始上班',ex:["I'm available from next week if that works.","I'm available from next week onwards.","I'm available from next week, Monday morning."]},
+{id:'p2_10',en:'Do you have any openings?',zh:'你們有職缺嗎？',ex:["Hi, do you have any openings at the moment?","Do you have any openings for telehandler operators?","Do you have any openings in Toowoomba?"]},
+{id:'p2_11',en:'I can work weekends',zh:'我可以週末上班',ex:["I can work weekends if needed.","I can work weekends and public holidays.","Just to confirm, I can work weekends."]},
+{id:'p2_12',en:'Is there room for negotiation?',zh:'有議價空間嗎？',ex:["Is there room for negotiation on the rate?","Is there room for negotiation on the start date?","Can I ask, is there room for negotiation?"]},
+{id:'p2_13',en:'When do I start?',zh:'什麼時候開始？',ex:["Great — when do I start?","When do I start, and what should I bring?","Awesome, when do I start?"]},
+{id:'p2_14',en:'Could you show me around?',zh:'可以帶我參觀嗎？',ex:["Could you show me around the site?","Could you show me around when I arrive?","Could you show me around the lunch area?"]},
+{id:'p2_15',en:"Where's the nearest ATM?",zh:'最近的ATM在哪？',ex:["Excuse me, where's the nearest ATM?","Mate, where's the nearest ATM?","Where's the nearest ATM that doesn't charge fees?"]},
+{id:'p2_16',en:"I'm looking for accommodation",zh:'我在找住的地方',ex:["Hi, I'm looking for accommodation near the site.","I'm looking for accommodation under $300 a week.","I'm looking for accommodation short-term."]},
+{id:'p2_17',en:"What's included in the rent?",zh:'房租包含什麼費用？',ex:["What's included in the rent — water, internet?","Just checking, what's included in the rent?","What's included in the rent each fortnight?"]},
+{id:'p2_18',en:"I'm flat out",zh:'我很忙（澳洲）',ex:["I'm flat out at work this week.","Sorry, I'm flat out today.","Mate, I'm flat out — can it wait?"]},
+{id:'p2_19',en:"She'll be right",zh:'沒事的（澳洲）',ex:["A: Worried about the deadline? B: She'll be right.","She'll be right, mate — we've got time.","Don't stress, she'll be right."]},
+{id:'p2_20',en:'Good as gold',zh:'非常好（澳洲）',ex:["A: How's the job going? B: Good as gold.","Everything's good as gold here.","The new ute is running good as gold."]},
+{id:'p2_21',en:'Hit me up',zh:'聯絡我',ex:["Hit me up when you're in town.","Hit me up if you need a hand.","Hit me up tomorrow and we'll sort it."]},
+{id:'p2_22',en:"I'm knackered",zh:'我累壞了',ex:["I'm knackered after the night shift.","Done — I'm knackered.","I'm knackered, time for a kip."]},
+{id:'p2_23',en:'Sweet as',zh:'太棒了（澳洲）',ex:["A: All sorted! B: Sweet as.","Sweet as, see ya tomorrow.","The new flat is sweet as."]},
+{id:'p2_24',en:'Can I pay by card?',zh:'可以刷卡嗎？',ex:["Can I pay by card or cash only?","Sorry, can I pay by card?","Can I pay by card? I don't have cash."]},
+{id:'p2_25',en:'Is it far from here?',zh:'離這裡遠嗎？',ex:["Excuse me, is it far from here?","Is it far from here on foot?","The site — is it far from here?"]},
+{id:'p2_26',en:'Let me check',zh:'我查一下',ex:["Let me check the schedule first.","Let me check with the boss and get back to you."]},
+{id:'p2_27',en:'Got it',zh:'瞭解',ex:["A: Be here at 6am. B: Got it.","Got it, I'll handle it from here."]},
+{id:'p2_28',en:'Sounds like a plan',zh:'就這麼辦',ex:["A: Meet at the servo at 7? B: Sounds like a plan.","Sounds like a plan — see you there."]},
+{id:'p2_29',en:"I'll keep you posted",zh:'我會跟你保持聯絡',ex:["I'll keep you posted on the start date.","I'll keep you posted, mate."]},
+{id:'p2_30',en:'Heads up',zh:'提醒一下',ex:["Heads up — the boss is in a mood today.","Just a heads up, the road is closed."]},
+{id:'p2_31',en:'Quick question',zh:'快速問一下',ex:["Quick question — what time does smoko start?","Hey, quick question about the roster."]},
+{id:'p2_32',en:'Done and dusted',zh:'搞定了',ex:["The paperwork is done and dusted.","All sorted — done and dusted."]},
+{id:'p2_33',en:'Mind if I...?',zh:'介意我...嗎？',ex:["Mind if I sit here?","Mind if I take five?"]},
+{id:'p2_34',en:'That works for me',zh:'我可以',ex:["A: How about Tuesday? B: That works for me.","Yeah, that works for me."]},
+{id:'p2_35',en:'Worth a shot',zh:'值得一試',ex:["Apply anyway — it's worth a shot.","It's worth a shot, mate."]},
+],
+};
+
+// Words shown in flashcard area (independent of pool system)
+const WORDS0=[
+  {en:'allocate',zh:'分配',pos:'verb',ipa:'/ˈæl.ə.keɪt/',ex:'We need to allocate time for each certification.'},
+  {en:'compliance',zh:'合規',pos:'noun',ipa:'/kəmˈplaɪ.əns/',ex:'Safety compliance is mandatory on construction sites.'},
+  {en:'hazard',zh:'危險',pos:'noun',ipa:'/ˈhæz.əd/',ex:'Identify all hazards before starting work.'},
+  {en:'operate',zh:'操作',pos:'verb',ipa:'/ˈɒp.ər.eɪt/',ex:'You must be certified to operate a telehandler.'},
+  {en:'certify',zh:'認證',pos:'verb',ipa:'/ˈsɜː.tɪ.faɪ/',ex:'Get certified before driving heavy machinery.'},
+  {en:'negotiate',zh:'談判',pos:'verb',ipa:'/nɪˈɡəʊ.ʃi.eɪt/',ex:'We negotiated a better hourly rate.'},
+  {en:'mandatory',zh:'強制性的',pos:'adj',ipa:'/ˈmæn.də.tər.i/',ex:'A White Card is mandatory on all construction sites.'},
+  {en:'fortnight',zh:'兩週',pos:'noun',ipa:'/ˈfɔːt.naɪt/',ex:'Most jobs pay every fortnight in Australia.'},
+  {en:'relocate',zh:'遷移',pos:'verb',ipa:'/ˌriː.ləʊˈkeɪt/',ex:'He relocated to Queensland for mining work.'},
+  {en:'discipline',zh:'自律',pos:'noun',ipa:'/ˈdɪs.ɪ.plɪn/',ex:'Discipline is the foundation of success.'},
+  {en:'consistency',zh:'持之以恆',pos:'noun',ipa:'/kənˈsɪs.tən.si/',ex:'Consistency beats motivation every time.'},
+  {en:'persevere',zh:'堅持不懈',pos:'verb',ipa:'/ˌpɜː.sɪˈvɪər/',ex:'Persevere through the first three months.'},
+  {en:'momentum',zh:'動力',pos:'noun',ipa:'/məˈmen.təm/',ex:'Build momentum by completing small tasks first.'},
+  {en:'priority',zh:'優先事項',pos:'noun',ipa:'/praɪˈɒr.ɪ.ti/',ex:'Set your priorities every Sunday night.'},
+  {en:'payslip',zh:'薪資單',pos:'noun',ipa:'/ˈpeɪslɪp/',ex:'Check your payslip each fortnight.'},
+  {en:'superannuation',zh:'退休金',pos:'noun',ipa:'/ˌsuː.pər.æn.juˈeɪ.ʃən/',ex:'Employers must pay superannuation for all workers.'},
+  {en:'roster',zh:'排班表',pos:'noun',ipa:'/ˈrɒs.tər/',ex:'Check the roster before each shift starts.'},
+  {en:'endorse',zh:'背書',pos:'verb',ipa:'/ɪnˈdɔːs/',ex:'Have your licence endorsed before the deadline.'},
+  {en:'verify',zh:'核實',pos:'verb',ipa:'/ˈver.ɪ.faɪ/',ex:'Verify your qualifications with the labour hire company.'},
+  {en:'assess',zh:'評估',pos:'verb',ipa:'/əˈses/',ex:'Assess the risk before starting any task.'},
+  {en:'proficient',zh:'熟練的',pos:'adj',ipa:'/prəˈfɪʃ.ənt/',ex:'Be proficient before applying for operator roles.'},
+  {en:'diligent',zh:'勤奮的',pos:'adj',ipa:'/ˈdɪl.ɪ.dʒənt/',ex:'Diligent workers are always valued on every site.'},
+  {en:'accumulate',zh:'累積',pos:'verb',ipa:'/əˈkjuː.mjʊ.leɪt/',ex:'Accumulate savings during the first few months.'},
+  {en:'allowance',zh:'津貼',pos:'noun',ipa:'/əˈlaʊ.əns/',ex:'The tool allowance is paid monthly.'},
+];
+
+const CFG={today:{title:'今日待辦',icon:'▸',ph:'今天要做什麼...'},week:{title:'本周待辦',icon:'◈',ph:'這週要完成...'},dl:{title:'8/15 前任務',icon:'◎',ph:'出發前必須完成...'},habits:{title:'習慣養成',icon:'◐',ph:'想養成什麼習慣...'},wish:{title:'想做的事',icon:'◌',ph:'有什麼想做的...'}};
+
+const TITLE_MAP={words1:'生活單字（一）',words2:'生活單字（二）',phrases1:'常見片語（一）',phrases2:'常見片語（二）'};
+const INITIAL_ACTIVE=25; // first N items per cat start in active pool
+const PROMOTE_AT=5;      // streak needed to promote to recycle
+const RECYCLE_DAYS=7;    // days before recycle word can be retested
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let st={
+  words:[],wi:0,
+  lists:{today_pub:[],today_priv:[],week_pub:[],week_priv:[],dl:[],habits:[],wish:[]},
+  hChk:{},sbCol:false,
+  wp:{}, // wordId -> {pool:'active'|'backup'|'recycle'|'deleted', streak:0, recycledAt:null, exIdx:0}
+  openRefId:null, // currently expanded ref-row id
+};
+
+let curSec='today',curTab='pub',flipped=false;
+let recycleTab='all'; // 'all'|'words'|'phrases'
+let qz={mode:null,type:null,items:[],idx:0,score:0,done:false,answered:false,chosen:-1,curOpts:[],promoted:[]};
+
+// ─ Storage ─
+function save(){try{localStorage.setItem('dq4',JSON.stringify(st));}catch(e){}}
+function load(){
+  try{const r=localStorage.getItem('dq4');if(r){const d=JSON.parse(r);st={...st,...d};}}catch(e){}
+  if(!st.words||!st.words.length)st.words=[...WORDS0];
+  ['today_pub','today_priv','week_pub','week_priv','dl','habits','wish'].forEach(k=>{if(!st.lists[k])st.lists[k]=[];});
+  // initialize word pool state for any SEED items not yet seen
+  Object.keys(SEED).forEach(cat=>{
+    SEED[cat].forEach((w,i)=>{
+      if(!st.wp[w.id]){
+        st.wp[w.id]={pool:i<INITIAL_ACTIVE?'active':'backup',streak:0,recycledAt:null,exIdx:0};
+      }
+    });
+  });
+}
+
+// ─ Clock ─
+const DAYS=['日','一','二','三','四','五','六'];
+function tick(){
+  const n=new Date();
+  document.getElementById('clDate').textContent=`${n.getFullYear()}.${p2(n.getMonth()+1)}.${p2(n.getDate())} 週${DAYS[n.getDay()]}`;
+  document.getElementById('clTime').textContent=`${p2(n.getHours())}:${p2(n.getMinutes())}:${p2(n.getSeconds())}`;
+  const yr=(n.getMonth()>7||(n.getMonth()===7&&n.getDate()>15))?n.getFullYear()+1:n.getFullYear();
+  document.getElementById('stCount').textContent=Math.max(0,Math.ceil((new Date(yr,7,15)-n)/864e5));
+}
+function p2(n){return String(n).padStart(2,'0');}
+
+// ─ Sidebar collapse ─
+function toggleSb(){
+  const sb=document.getElementById('sb');sb.classList.toggle('col');
+  const c=sb.classList.contains('col');
+  document.getElementById('sbTog').textContent=c?'⟩':'⟨';
+  st.sbCol=c;save();
+}
+
+// ─ Word flashcard area (independent) ─
+function renderWord(){
+  const w=st.words[st.wi];if(!w)return;
+  document.getElementById('cEn').textContent=w.en.toUpperCase();
+  document.getElementById('cIpa').textContent=w.ipa||'';
+  document.getElementById('cZh').textContent=w.zh;
+  document.getElementById('cPos').textContent=w.pos||'';
+  document.getElementById('cEx').textContent=w.ex||'';
+  document.getElementById('wProg').textContent=`${st.wi+1} / ${st.words.length}`;
+  document.getElementById('stWords').textContent=st.words.length;
+  if(flipped){flipped=false;document.getElementById('card3d').classList.remove('flip');}
+}
+function flipCard(){flipped=!flipped;document.getElementById('card3d').classList.toggle('flip',flipped);}
+function nextW(){st.wi=(st.wi+1)%st.words.length;save();renderWord();}
+function prevW(){st.wi=(st.wi-1+st.words.length)%st.words.length;save();renderWord();}
+function shuffleW(){
+  const a=[...st.words];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  st.words=a;st.wi=0;save();renderWord();
+}
+function openModal(){document.getElementById('modal').classList.add('show');document.getElementById('mEn').focus();}
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+  ['mEn','mZh','mPos','mIpa','mEx'].forEach(id=>document.getElementById(id).value='');
+}
+function saveWord(){
+  const en=document.getElementById('mEn').value.trim(),zh=document.getElementById('mZh').value.trim();
+  if(!en||!zh)return;
+  st.words.push({en,zh,pos:document.getElementById('mPos').value.trim(),
+    ipa:document.getElementById('mIpa').value.trim(),ex:document.getElementById('mEx').value.trim()});
+  st.wi=st.words.length-1;save();closeModal();renderWord();
+}
+
+// ═══════════════════════════════════════
+// POOL HELPERS
+// ═══════════════════════════════════════
+function findWord(id){
+  for(const cat in SEED){
+    const w=SEED[cat].find(w=>w.id===id);
+    if(w)return{...w,cat};
+  }
+  return null;
+}
+function activeIn(cat){return SEED[cat].filter(w=>(st.wp[w.id]||{}).pool==='active');}
+function allActiveByType(type){
+  const cats=type==='words'?['words1','words2']:['phrases1','phrases2'];
+  return cats.flatMap(c=>SEED[c].filter(w=>(st.wp[w.id]||{}).pool==='active').map(w=>({...w,cat:c})));
+}
+function allRecycled(){
+  const all=[];
+  for(const cat in SEED){
+    SEED[cat].forEach(w=>{
+      const s=st.wp[w.id]||{};
+      if(s.pool==='recycle'){
+        const days=Math.floor((Date.now()-(s.recycledAt||Date.now()))/864e5);
+        all.push({...w,cat,recycledAt:s.recycledAt,days});
+      }
+    });
+  }
+  return all.sort((a,b)=>(a.recycledAt||0)-(b.recycledAt||0));
+}
+function eligibleRecycle(typeFilter){
+  return allRecycled().filter(w=>{
+    if(w.days<RECYCLE_DAYS)return false;
+    if(typeFilter==='words')return w.cat.startsWith('words');
+    if(typeFilter==='phrases')return w.cat.startsWith('phrases');
+    return true;
+  });
+}
+function promote(id){
+  // word mastered → recycle, draw a backup from same cat → active
+  st.wp[id]={...st.wp[id],pool:'recycle',recycledAt:Date.now(),streak:0};
+  const w=findWord(id);if(!w)return;
+  const backups=SEED[w.cat].filter(x=>(st.wp[x.id]||{}).pool==='backup');
+  if(backups.length){
+    const next=backups[0];
+    st.wp[next.id]={...st.wp[next.id],pool:'active',streak:0};
+    return next; // for feedback
+  }
+  return null;
+}
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+const ENG_LIST=['words1','words2','phrases1','phrases2'];
+const ENG_OTHER=['wquiz','pquiz','recycle'];
+const ENG=[...ENG_LIST,...ENG_OTHER];
+
+function sec(key){
+  curSec=key;st.openRefId=null;
+  document.querySelectorAll('.ni').forEach(e=>e.classList.remove('on'));
+  document.getElementById('ni-'+key).classList.add('on');
+  if(key==='today'||key==='week')curTab='pub';
+  if(key==='wquiz'){initQuiz('words',false);}
+  else if(key==='pquiz'){initQuiz('phrases',false);}
+  renderContent();save();
+}
+function setTab(t){curTab=t;renderContent();}
+function setRecTab(t){recycleTab=t;renderContent();}
+
+// ═══════════════════════════════════════
+// RENDER CONTENT
+// ═══════════════════════════════════════
+function renderContent(){
+  const area=document.getElementById('contentArea');
+  const wa=document.getElementById('wordArea');
+  wa.style.display=ENG.includes(curSec)?'none':'';
+  if(!ENG.includes(curSec)){area.innerHTML=renderTask();updateStats();}
+  else if(ENG_LIST.includes(curSec))area.innerHTML=renderRef(curSec);
+  else if(curSec==='wquiz'||curSec==='pquiz')area.innerHTML=renderQuiz();
+  else if(curSec==='recycle')area.innerHTML=renderRecycle();
+  badges();
+}
+
+// ═══════════════════════════════════════
+// TASK PANEL (today/week with pub/priv, dl/habits/wish)
+// ═══════════════════════════════════════
+function lk(){return(curSec==='today'||curSec==='week')?`${curSec}_${curTab}`:curSec;}
+
+function renderTask(){
+  const cfg=CFG[curSec],hasTab=curSec==='today'||curSec==='week';
+  const key=lk(),items=st.lists[key]||[];
+  const isH=curSec==='habits',isDL=curSec==='dl';
+  const done=items.filter(it=>isH?habitDone(it.id):it.done).length;
+  const pct=items.length?done/items.length*100:0;
+  const tabH=hasTab?`<div class="tabs">
+    <button class="tab${curTab==='pub'?' on':''}" onclick="setTab('pub')">🌐 公開</button>
+    <button class="tab${curTab==='priv'?' on':''}" onclick="setTab('priv')">🔒 私人</button>
+  </div>`:'';
+  const privTag=hasTab&&curTab==='priv'?`<span style="font-family:var(--fm);font-size:9px;color:var(--red);letter-spacing:.08em;background:var(--red-bg);padding:2px 8px;border-radius:4px;border:1px solid rgba(178,43,34,.2);font-weight:600">僅自己可見</span>`:'';
+  const rowsH=items.length?items.map((it,i)=>{
+    const d=isH?habitDone(it.id):it.done,s=isH?streak(it.id):0;
+    return `<div class="row">
+      <div class="chk${d?' done':''}${isH?' hbt':''}" onclick="${isH?`toggleH('${it.id}')`:`tog(${i})`}">${d?'✓':''}</div>
+      <div class="itx${d&&!isH?' crossed':''}">${esc(it.text)}</div>
+      ${isH&&s>0?`<span class="streak">🔥${s}天</span>`:''}
+      ${isDL?`<span class="dtag">8/15</span>`:''}
+      <button class="del" onclick="del(${i})">✕</button>
+    </div>`;
+  }).join(''):'<div class="empty">還沒有項目，新增一個吧 ✦</div>';
+  return `<div class="panel"><div class="ph">
+    <div class="ptitle"><span>${cfg.icon}</span><span>${cfg.title}</span></div>
+    ${tabH}${privTag}
+    <span class="pcnt">${done} / ${items.length} 完成</span>
+  </div>
+  <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+  <div class="items">${rowsH}</div>
+  <div class="addrow">
+    <input class="addin" id="addIn" placeholder="${cfg.ph}" onkeydown="if(event.key==='Enter')add()">
+    <button class="btn pri" onclick="add()">＋ 新增</button>
+  </div></div>`;
+}
+function tog(i){const k=lk();st.lists[k][i].done=!st.lists[k][i].done;save();renderContent();}
+function del(i){const k=lk();st.lists[k].splice(i,1);save();renderContent();}
+function add(){
+  const el=document.getElementById('addIn'),t=el.value.trim();if(!t)return;
+  const k=lk();if(!st.lists[k])st.lists[k]=[];
+  st.lists[k].push({id:uid(),text:t,done:false});save();renderContent();
+  setTimeout(()=>{const inp=document.getElementById('addIn');if(inp)inp.focus();},0);
+}
+
+// Habits
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;}
+function habitDone(id){return !!((st.hChk[todayKey()])||{})[id];}
+function toggleH(id){const k=todayKey();if(!st.hChk[k])st.hChk[k]={};st.hChk[k][id]=!st.hChk[k][id];save();renderContent();}
+function streak(id){
+  let s=0,today=new Date();
+  for(let i=0;i<365;i++){
+    const d=new Date(today);d.setDate(d.getDate()-i);
+    const k=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+    if((st.hChk[k]||{})[id])s++;else if(i>0)break;
+  }return s;
+}
+function updateStats(){
+  const p=st.lists['today_pub']||[],r=st.lists['today_priv']||[];
+  document.getElementById('stToday').textContent=`${p.filter(x=>x.done).length+r.filter(x=>x.done).length}/${p.length+r.length}`;
+}
+
+function badges(){
+  ['today','week'].forEach(s=>{
+    const p=st.lists[`${s}_pub`]||[],r=st.lists[`${s}_priv`]||[];
+    const el=document.getElementById('bd-'+s);if(el)el.textContent=p.filter(x=>!x.done).length+r.filter(x=>!x.done).length;
+  });
+  ['dl','habits','wish'].forEach(s=>{
+    const items=st.lists[s]||[],isH=s==='habits';
+    const el=document.getElementById('bd-'+s);if(el)el.textContent=items.filter(it=>isH?!habitDone(it.id):!it.done).length;
+  });
+  // English list badges show active count
+  ENG_LIST.forEach(cat=>{
+    const el=document.getElementById('bd-'+cat);
+    if(el)el.textContent=activeIn(cat).length;
+  });
+  // Recycle badge shows # eligible (7+ days)
+  const recEl=document.getElementById('bd-recycle');
+  if(recEl)recEl.textContent=eligibleRecycle('all').length;
+}
+
+// ═══════════════════════════════════════
+// REFERENCE LIST (with click-to-expand example)
+// ═══════════════════════════════════════
+function renderRef(cat){
+  const items=activeIn(cat);
+  const title=TITLE_MAP[cat];
+  const isP=cat.startsWith('phrases');
+  const quizSec=cat.startsWith('words')?'wquiz':'pquiz';
+  const total=SEED[cat].length;
+  const recCnt=SEED[cat].filter(w=>(st.wp[w.id]||{}).pool==='recycle').length;
+  const backupCnt=SEED[cat].filter(w=>(st.wp[w.id]||{}).pool==='backup').length;
+
+  const rowsH=items.length?items.map((it,i)=>{
+    const wp=st.wp[it.id]||{streak:0,exIdx:0};
+    const isOpen=st.openRefId===it.id;
+    const exIdx=(wp.exIdx||0)%it.ex.length;
+    const exTxt=it.ex[exIdx]||'';
+    return `<div class="ref-row${isOpen?' open':''}${isP?' rphrase':''}">
+      <div class="ref-main" onclick="toggleRef('${it.id}')">
+        <span class="rnum">${p2(i+1)}</span>
+        <span class="ren">${esc(it.en)}</span>
+        <span class="rzh">${esc(it.zh)}</span>
+        <span class="rstreak${wp.streak>=3?' hot':''}">${wp.streak}/${PROMOTE_AT}</span>
+      </div>
+      ${isOpen?`<div class="ref-ex"><div class="ref-ex-box">
+        <div class="ref-ex-en">"${esc(exTxt)}"</div>
+        <div class="ref-ex-meta">
+          <span class="ref-ex-cnt">例句 ${exIdx+1} / ${it.ex.length}</span>
+          ${it.ex.length>1?`<button class="ref-ex-next" onclick="event.stopPropagation();nextEx('${it.id}')">下一個例句 →</button>`:''}
+        </div>
+      </div></div>`:''}
+    </div>`;
+  }).join(''):'<div class="empty">這個分類沒有單字了，去回收箱看看吧。</div>';
+
+  return `<div class="eng-wrap">
+    <div class="eng-head">
+      <div class="eng-title">${title}
+        <span class="eng-cnt">${items.length} 個進行中</span>
+        ${recCnt?`<span class="eng-cnt" style="color:var(--green)">${recCnt} 個已升級</span>`:''}
+        ${backupCnt?`<span class="eng-cnt" style="color:var(--tx3)">備用 ${backupCnt}</span>`:''}
+      </div>
+      <button class="btn pri sm" onclick="startQuizFromRef('${quizSec}')">✎ 開始考試</button>
+    </div>
+    <div class="ref-hdr">
+      <span style="width:34px">#</span>
+      <span style="flex:1">English</span>
+      <span style="flex:1;text-align:right">中文</span>
+      <span style="margin-left:8px;min-width:40px;text-align:center">熟練度</span>
+    </div>
+    <div class="ref-list">${rowsH}</div>
+  </div>`;
+}
+
+function toggleRef(id){
+  if(st.openRefId===id){st.openRefId=null;}
+  else{
+    st.openRefId=id;
+    // cycle example forward when clicking to open the same row again
+    // (handled by nextEx button; first open just shows current exIdx)
+  }
+  save();renderContent();
+}
+
+function nextEx(id){
+  if(!st.wp[id])st.wp[id]={pool:'active',streak:0,recycledAt:null,exIdx:0};
+  const w=findWord(id);if(!w)return;
+  st.wp[id].exIdx=((st.wp[id].exIdx||0)+1)%w.ex.length;
+  save();renderContent();
+}
+
+function startQuizFromRef(quizSec){
+  initQuiz(quizSec==='wquiz'?'words':'phrases',false);
+  sec(quizSec);
+}
+
+// ═══════════════════════════════════════
+// RECYCLE BOX
+// ═══════════════════════════════════════
+function renderRecycle(){
+  const all=allRecycled();
+  let items=all;
+  if(recycleTab==='words')items=all.filter(w=>w.cat.startsWith('words'));
+  else if(recycleTab==='phrases')items=all.filter(w=>w.cat.startsWith('phrases'));
+  const eligibleCnt=items.filter(w=>w.days>=RECYCLE_DAYS).length;
+  const totalRec=all.length;
+
+  const rowsH=items.length?items.map(w=>{
+    const ready=w.days>=RECYCLE_DAYS;
+    const remain=Math.max(0,RECYCLE_DAYS-w.days);
+    return `<div class="rec-row">
+      <div class="rec-main">
+        <div class="rec-en">${esc(w.en)} <span style="font-family:var(--fb);font-size:11px;color:var(--tx3);font-weight:400">· ${TITLE_MAP[w.cat]}</span></div>
+        <div class="rec-zh">${esc(w.zh)}</div>
+      </div>
+      <div class="rec-meta">
+        <span class="rec-days">${w.days} 天</span>
+        ${ready?`<span class="rec-tag ready">✓ 可重考</span>`:`<span class="rec-tag wait">剩 ${remain} 天</span>`}
+      </div>
+    </div>`;
+  }).join(''):`<div class="empty">回收箱還是空的。在考試中連續答對 ${PROMOTE_AT} 次後，單字會自動進到這裡。</div>`;
+
+  return `<div class="eng-wrap">
+    <div class="eng-head">
+      <div class="eng-title">♺ 回收箱
+        <span class="eng-cnt">${totalRec} 個已升級</span>
+        ${eligibleCnt?`<span class="eng-cnt" style="color:var(--green)">${eligibleCnt} 個可重考</span>`:''}
+      </div>
+      <div class="tabs">
+        <button class="tab${recycleTab==='all'?' on':''}" onclick="setRecTab('all')">全部</button>
+        <button class="tab${recycleTab==='words'?' on':''}" onclick="setRecTab('words')">單字</button>
+        <button class="tab${recycleTab==='phrases'?' on':''}" onclick="setRecTab('phrases')">片語</button>
+      </div>
+    </div>
+    <div class="rec-info">
+      <div class="rec-info-row">
+        <div class="rec-stats">
+          <div><span class="rec-stat-v">${PROMOTE_AT}</span><div class="rec-stat-l">連對升級</div></div>
+          <div><span class="rec-stat-v">${RECYCLE_DAYS}</span><div class="rec-stat-l">天後可重考</div></div>
+          <div><span class="rec-stat-v">${eligibleCnt}</span><div class="rec-stat-l">目前可重考</div></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn pri" onclick="startRecycleQuiz('${recycleTab}')" ${eligibleCnt?'':'disabled'}>♺ 開始回收考試 ${eligibleCnt?`(${eligibleCnt})`:''}</button>
+        </div>
+      </div>
+      <div style="font-family:var(--fm);font-size:10px;color:var(--tx3);margin-top:10px;line-height:1.5;">
+        ▸ 連對 ${PROMOTE_AT} 次：移入回收箱，從備用庫補新單字<br>
+        ▸ 等 ${RECYCLE_DAYS} 天以上才能重考<br>
+        ▸ 重考再答對：永久刪除（真正掌握了）｜重考答錯：回到單字庫重新學習
+      </div>
+    </div>
+    <div class="rec-list">${rowsH}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════
+// QUIZ ENGINE
+// ═══════════════════════════════════════
+function shuf(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function genOpts(item,pool){return shuf([item,...shuf(pool.filter(x=>x.en!==item.en)).slice(0,3)]);}
+
+function initQuiz(type,isRecycleMode){
+  let items,pool;
+  if(isRecycleMode){
+    const typeFilter=type==='words'?'words':'phrases';
+    items=eligibleRecycle(typeFilter);
+    if(!items.length){qz={mode:'recycle',type,items:[],idx:0,score:0,done:true,answered:false,chosen:-1,curOpts:[],promoted:[],noItems:true};return;}
+    items=shuf(items).slice(0,Math.min(20,items.length));
+    // pool for distractors = all words of this type
+    pool=[].concat(SEED[type==='words'?'words1':'phrases1'],SEED[type==='words'?'words2':'phrases2']);
+  }else{
+    items=shuf(allActiveByType(type)).slice(0,Math.min(20,allActiveByType(type).length));
+    if(!items.length)items=[];
+    pool=[].concat(SEED[type==='words'?'words1':'phrases1'],SEED[type==='words'?'words2':'phrases2']);
+  }
+  qz={mode:isRecycleMode?'recycle':'normal',type,items,idx:0,score:0,done:items.length===0,answered:false,chosen:-1,curOpts:[],promoted:[]};
+  if(items.length)qz.curOpts=genOpts(items[0],pool);
+  qz.pool=pool;
+}
+
+function startRecycleQuiz(filter){
+  // determine type to quiz: if filter is 'all', and there are both types eligible, prefer 'words' first; else use what's available
+  const elig=eligibleRecycle('all');
+  if(!elig.length)return;
+  let type='words';
+  const hasW=elig.some(w=>w.cat.startsWith('words')),hasP=elig.some(w=>w.cat.startsWith('phrases'));
+  if(filter==='words'&&hasW)type='words';
+  else if(filter==='phrases'&&hasP)type='phrases';
+  else if(hasW)type='words';else type='phrases';
+  initQuiz(type,true);
+  // stay on recycle section, show quiz inline
+  curSec=type==='words'?'wquiz':'pquiz';
+  document.querySelectorAll('.ni').forEach(e=>e.classList.remove('on'));
+  document.getElementById('ni-recycle').classList.add('on'); // visually keep recycle highlighted
+  renderContent();
+}
+
+function selectAns(i){
+  if(qz.answered||!qz.items.length)return;
+  qz.answered=true;qz.chosen=i;
+  const q=qz.items[qz.idx];
+  const correct=qz.curOpts[i].en===q.en;
+
+  if(qz.mode==='normal'){
+    if(!st.wp[q.id])st.wp[q.id]={pool:'active',streak:0,recycledAt:null,exIdx:0};
+    if(correct){
+      qz.score++;
+      st.wp[q.id].streak=(st.wp[q.id].streak||0)+1;
+      if(st.wp[q.id].streak>=PROMOTE_AT){
+        const replacement=promote(q.id);
+        qz.promoted.push({word:q,replacement});
+      }
+    }else{
+      st.wp[q.id].streak=0;
+    }
+  }else if(qz.mode==='recycle'){
+    if(correct){
+      qz.score++;
+      // permanently delete
+      st.wp[q.id]={...st.wp[q.id],pool:'deleted'};
+      qz.promoted.push({deleted:true,word:q});
+    }else{
+      // back to active
+      st.wp[q.id]={...st.wp[q.id],pool:'active',streak:0,recycledAt:null};
+      qz.promoted.push({revived:true,word:q});
+    }
+  }
+  save();
+  document.getElementById('contentArea').innerHTML=renderQuiz();
+}
+
+function nextQ(){
+  if(qz.idx<qz.items.length-1){
+    qz.idx++;qz.answered=false;qz.chosen=-1;
+    qz.curOpts=genOpts(qz.items[qz.idx],qz.pool);
+    document.getElementById('contentArea').innerHTML=renderQuiz();
+  }else{
+    qz.done=true;
+    document.getElementById('contentArea').innerHTML=renderQuiz();
+    badges();
+  }
+}
+
+function restartQuiz(){
+  initQuiz(qz.type,qz.mode==='recycle');
+  document.getElementById('contentArea').innerHTML=renderQuiz();
+}
+
+function renderQuiz(){
+  // Edge: no items
+  if(qz.noItems||(qz.done&&!qz.items.length)){
+    return `<div class="eng-wrap"><div class="qdone">
+      <div class="qdone-icon">📭</div>
+      <div class="qdone-msg" style="font-size:14px;color:var(--tx);margin:18px 0">${qz.mode==='recycle'?'回收箱裡沒有可重考的單字。等單字在回收箱待滿 '+RECYCLE_DAYS+' 天再來。':'這個分類沒有單字可考。'}</div>
+      <div class="qdone-btns">
+        <button class="btn pri" onclick="sec('${qz.mode==='recycle'?'recycle':(qz.type==='words'?'words1':'phrases1')}')">返回</button>
+      </div>
+    </div></div>`;
+  }
+  if(qz.done){
+    const pct=Math.round(qz.score/qz.items.length*100);
+    const emoji=pct>=80?'🎉':pct>=60?'👍':'📚';
+    const msg=pct>=80?'太棒了！繼續保持！':pct>=60?'不錯！再接再厲！':'多練習幾次就會進步！';
+    let info='';
+    if(qz.mode==='normal'&&qz.promoted.length){
+      info=`<div class="qdone-info">★ <b>${qz.promoted.length} 個單字升級到回收箱</b>`;
+      if(qz.promoted.filter(p=>p.replacement).length){
+        info+=`<br>備用庫補了 ${qz.promoted.filter(p=>p.replacement).length} 個新單字到單字庫`;
+      }
+      info+='</div>';
+    }else if(qz.mode==='recycle'&&qz.promoted.length){
+      const del=qz.promoted.filter(p=>p.deleted).length;
+      const rev=qz.promoted.filter(p=>p.revived).length;
+      info=`<div class="qdone-info">`;
+      if(del)info+=`★ <b>${del} 個單字永久掌握</b>（已從回收箱刪除）<br>`;
+      if(rev)info+=`↩ ${rev} 個單字回到單字庫（需要重新學習）`;
+      info+='</div>';
+    }
+    const back=qz.mode==='recycle'?'recycle':(qz.type==='words'?'words1':'phrases1');
+    return `<div class="eng-wrap"><div class="qdone">
+      <div class="qdone-icon">${emoji}</div>
+      <div class="qdone-score">${qz.score} / ${qz.items.length}</div>
+      <div class="qdone-pct">${pct}% 正確率</div>
+      <div class="qdone-msg">${msg}</div>
+      ${info}
+      <div class="qdone-btns">
+        <button class="btn" onclick="restartQuiz()">再考一次</button>
+        <button class="btn pri" onclick="sec('${back}')">${qz.mode==='recycle'?'返回回收箱':'返回單字表'}</button>
+      </div>
+    </div></div>`;
+  }
+
+  const q=qz.items[qz.idx],opts=qz.curOpts,isP=qz.type==='phrases';
+  const wp=st.wp[q.id]||{streak:0};
+  const isRecycle=qz.mode==='recycle';
+
+  let feedback='';
+  if(qz.answered){
+    const correct=qz.curOpts[qz.chosen].en===q.en;
+    if(isRecycle){
+      feedback=correct?`<div class="quiz-feedback correct">✓ 答對！這個單字將永久從回收箱刪除 🎓</div>`:
+        `<div class="quiz-feedback wrong">✗ 答錯了，這個單字會回到單字庫</div>`;
+    }else{
+      const newStreak=correct?(wp.streak):0;
+      if(correct&&newStreak>=PROMOTE_AT){
+        feedback=`<div class="quiz-feedback promoted">★ 連對 ${PROMOTE_AT} 次！「${q.en}」已升級到回收箱</div>`;
+      }else if(correct){
+        feedback=`<div class="quiz-feedback correct">✓ 答對！連對 ${newStreak}/${PROMOTE_AT}</div>`;
+      }else{
+        feedback=`<div class="quiz-feedback wrong">✗ 答錯了，連對歸零</div>`;
+      }
+    }
+  }
+
+  return `<div class="eng-wrap"><div class="quiz-body">
+    <div class="quiz-top">
+      <div><div class="qs-val">${qz.score}</div><div class="qs-lbl">${isRecycle?'回收考試':'得分'}</div></div>
+      <div><div class="qp-val">${qz.idx+1} / ${qz.items.length}</div><div class="qp-lbl">題數</div></div>
+    </div>
+    <div class="quiz-pbar"><div class="quiz-pfill" style="width:${qz.idx/qz.items.length*100}%"></div></div>
+    <div class="quiz-q">
+      <div class="quiz-qh">${isRecycle?'♺ 回收考試 · 答對永久刪除':'選出正確的中文意思'}</div>
+      <div class="${isP?'quiz-qp':'quiz-qw'}">${esc(q.en)}</div>
+      ${!isRecycle?`<div class="quiz-q-streak">連對進度：${wp.streak||0}/${PROMOTE_AT}</div>`:''}
+    </div>
+    <div class="quiz-opts">${opts.map((opt,i)=>{
+      let c='qopt';
+      if(qz.answered){if(opt.en===q.en)c+=' correct';else if(i===qz.chosen)c+=' wrong';}
+      return `<div class="${c}" onclick="selectAns(${i})">${esc(opt.zh)}</div>`;
+    }).join('')}</div>
+    ${feedback}
+    ${qz.answered?`<button class="btn pri qnext" onclick="nextQ()">${qz.idx===qz.items.length-1?'查看結果 →':'下一題 →'}</button>`:''}
+  </div></div>`;
+}
+
+// ═══════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+function init(){
+  load();
+  if(st.sbCol){document.getElementById('sb').classList.add('col');document.getElementById('sbTog').textContent='⟩';}
+  renderWord();sec('today');tick();setInterval(tick,1000);
+}
+init();
+</script>
+</body>
+</html>
